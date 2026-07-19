@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>绳结晃动实验台</title>
+  <style>
+    :root {
+      --bg: #101114;
+      --panel: rgba(25, 28, 33, 0.94);
+      --panel-2: rgba(32, 36, 42, 0.92);
+      --line: rgba(149, 171, 190, 0.22);
+      --line-strong: rgba(27, 216, 196, 0.48);
+      --text: #edf4f3;
+      --muted: #9baab1;
+      --cyan: #1bd8c4;
+      --lime: #a8d45f;
+      --amber: #f2b84b;
+      --red: #ec6b6f;
+      --violet: #9b8cff;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(16, 17, 20, 0.82), rgba(16, 17, 20, 0.98)),
+        linear-gradient(90deg, rgba(27, 216, 196, 0.10) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(168, 212, 95, 0.07) 1px, transparent 1px),
+        #101114;
+      background-size: auto, 44px 44px, 44px 44px, auto;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      padding: 0 16px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+    }
+
+    button:hover {
+      border-color: var(--line-strong);
+      background: rgba(255, 255, 255, 0.075);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+      transform: none;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(7, 10, 13, 0.7);
+      color: var(--text);
+      padding: 9px 11px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(27, 216, 196, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 82px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .app {
+      width: min(1420px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 22px 0 30px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(280px, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 40px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(420px, 1.12fr) minmax(320px, 0.88fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-top: 1px solid rgba(27, 216, 196, 0.22);
+    }
+
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .body {
+      padding: 18px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .chip.ok {
+      color: var(--lime);
+      border-color: rgba(168, 212, 95, 0.42);
+      background: rgba(168, 212, 95, 0.10);
+    }
+
+    .chip.run {
+      color: var(--cyan);
+      border-color: rgba(27, 216, 196, 0.48);
+      background: rgba(27, 216, 196, 0.10);
+    }
+
+    .chip.warn {
+      color: var(--amber);
+      border-color: rgba(242, 184, 75, 0.48);
+      background: rgba(242, 184, 75, 0.10);
+    }
+
+    .chip.bad {
+      color: var(--red);
+      border-color: rgba(236, 107, 111, 0.50);
+      background: rgba(236, 107, 111, 0.10);
+    }
+
+    .primary {
+      background: linear-gradient(180deg, rgba(27, 216, 196, 0.96), rgba(21, 157, 151, 0.96));
+      border-color: rgba(27, 216, 196, 0.72);
+      color: #061513;
+      font-weight: 800;
+    }
+
+    .danger {
+      background: rgba(236, 107, 111, 0.92);
+      border-color: rgba(236, 107, 111, 0.92);
+      color: #180405;
+      font-weight: 800;
+    }
+
+    .soft {
+      background: rgba(155, 140, 255, 0.14);
+      border-color: rgba(155, 140, 255, 0.38);
+      color: #dfdbff;
+    }
+
+    .big-actions {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .big-actions button {
+      min-height: 54px;
+      font-size: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .choice-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .choice-grid.speed {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .choice-grid.duration {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .choice-grid.mode {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .choice {
+      min-height: 72px;
+      display: grid;
+      align-content: center;
+      gap: 6px;
+      text-align: left;
+      padding: 12px;
+      border-color: rgba(149, 171, 190, 0.24);
+    }
+
+    .choice strong {
+      display: block;
+      font-size: 17px;
+      line-height: 1.05;
+    }
+
+    .choice span {
+      color: var(--muted);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .choice.active {
+      border-color: rgba(27, 216, 196, 0.78);
+      background: rgba(27, 216, 196, 0.14);
+      box-shadow: inset 0 0 0 1px rgba(27, 216, 196, 0.24), 0 0 24px rgba(27, 216, 196, 0.08);
+    }
+
+    .choice.active span {
+      color: #b5fff4;
+    }
+
+    .meter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .meter {
+      min-height: 94px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel-2);
+      display: grid;
+      gap: 8px;
+      align-content: center;
+    }
+
+    .meter span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .meter strong {
+      font-size: 26px;
+      line-height: 1.05;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .progress {
+      height: 10px;
+      border: 1px solid rgba(149, 171, 190, 0.20);
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.24);
+      margin-top: 14px;
+    }
+
+    .progress div {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--lime));
+      transition: width 0.2s ease;
+    }
+
+    .preview-wrap {
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(90deg, rgba(27, 216, 196, 0.08) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(168, 212, 95, 0.05) 1px, transparent 1px),
+        rgba(4, 7, 10, 0.72);
+      background-size: 32px 32px;
+      overflow: hidden;
+    }
+
+    canvas.preview {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2.4 / 1;
+    }
+
+    .result-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .result-btn.active {
+      border-color: rgba(168, 212, 95, 0.68);
+      background: rgba(168, 212, 95, 0.16);
+      color: #efffd4;
+    }
+
+    .records {
+      display: grid;
+      gap: 8px;
+      max-height: 300px;
+      overflow: auto;
+      margin-top: 12px;
+    }
+
+    .record {
+      display: grid;
+      gap: 6px;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.045);
+      font-size: 13px;
+    }
+
+    .record span {
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    details {
+      border-top: 1px solid var(--line);
+    }
+
+    summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      color: var(--muted);
+      font-weight: 750;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .advanced-body {
+      padding: 0 18px 18px;
+    }
+
+    .debug-line {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .terminal {
+      height: 170px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(3, 5, 8, 0.88);
+      color: #c6fff5;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .tx {
+      color: #a8d45f;
+    }
+
+    .err {
+      color: #ffb0b3;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 1120px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        width: min(100vw - 18px, 720px);
+        padding-top: 14px;
+      }
+
+      header,
+      .grid2,
+      .grid3,
+      .meter-grid,
+      .choice-grid.speed,
+      .choice-grid.duration,
+      .choice-grid.mode,
+      .big-actions,
+      .result-buttons {
+        grid-template-columns: 1fr;
+      }
+
+      .top-actions {
+        justify-content: stretch;
+      }
+
+      .top-actions > * {
+        flex: 1 1 130px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>绳结晃动实验台</h1>
+        <div class="subtitle">可重复的盒体晃动与结果记录</div>
+        <div class="chips" style="margin-top: 10px;">
+          <span class="chip" id="serialState">未连接</span>
+          <span class="chip" id="runState">待机</span>
+          <span class="chip" id="supportState">检测中</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="connectBtn" class="primary">连接设备</button>
+        <button id="disconnectBtn" disabled>断开</button>
+      </div>
+    </header>
+
+    <section class="layout">
+      <div class="stack">
+        <section class="panel">
+          <div class="head">
+            <div class="title">实验条件</div>
+            <span class="chip warn" id="configState">待同步</span>
+          </div>
+          <div class="body">
+            <div class="grid2">
+              <div class="field">
+                <label for="sampleId">样本编号</label>
+                <input id="sampleId" type="text" value="S-001" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="operatorName">操作者</label>
+                <input id="operatorName" type="text" value="" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 18px;">
+              <label>摇晃快慢</label>
+              <div class="choice-grid speed" id="speedChoices">
+                <button type="button" class="choice" data-speed="slow"><strong>慢</strong><span>稳定观察</span></button>
+                <button type="button" class="choice active" data-speed="medium"><strong>中等</strong><span>默认实验</span></button>
+                <button type="button" class="choice" data-speed="fast"><strong>快</strong><span>高强度对照</span></button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 18px;">
+              <label>摇晃幅度</label>
+              <div class="choice-grid speed" id="amplitudeChoices">
+                <button type="button" class="choice" data-amplitude="small"><strong>小</strong><span>温和摆动</span></button>
+                <button type="button" class="choice active" data-amplitude="medium"><strong>中</strong><span>标准摆动</span></button>
+                <button type="button" class="choice" data-amplitude="large"><strong>大</strong><span>强摆动</span></button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 18px;">
+              <label>摇晃时间</label>
+              <div class="choice-grid duration" id="durationChoices">
+                <button type="button" class="choice" data-duration="30"><strong>30 秒</strong><span>短时</span></button>
+                <button type="button" class="choice active" data-duration="60"><strong>60 秒</strong><span>标准</span></button>
+                <button type="button" class="choice" data-duration="120"><strong>120 秒</strong><span>长时</span></button>
+                <button type="button" class="choice" data-duration="300"><strong>300 秒</strong><span>观察</span></button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 18px;">
+              <label>摇晃方式</label>
+              <div class="choice-grid mode" id="modeChoices">
+                <button type="button" class="choice active" data-mode="leftRight"><strong>左右摇</strong><span>单向往复</span></button>
+                <button type="button" class="choice" data-mode="diagonal"><strong>斜向摇</strong><span>双轴同动</span></button>
+                <button type="button" class="choice" data-mode="circle"><strong>画圈摇</strong><span>双轴错相</span></button>
+                <button type="button" class="choice" data-mode="alternate"><strong>交替摇</strong><span>反向往复</span></button>
+              </div>
+            </div>
+
+            <div class="big-actions">
+              <button id="startBtn" class="primary" disabled>开始实验</button>
+              <button id="stopBtn" class="danger" disabled>停止</button>
+              <button id="homeBtn" class="soft" disabled>回到中间</button>
+            </div>
+
+            <div class="preview-wrap">
+              <canvas id="preview" class="preview" width="920" height="380"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="head">
+            <div class="title">实验进度</div>
+            <span class="chip" id="selectedSummary">中等 / 中 / 60 秒 / 左右摇</span>
+          </div>
+          <div class="body">
+            <div class="meter-grid">
+              <div class="meter">
+                <span>剩余时间</span>
+                <strong id="remainingTime">--</strong>
+              </div>
+              <div class="meter">
+                <span>已晃动次数</span>
+                <strong id="cycleCount">0</strong>
+              </div>
+              <div class="meter">
+                <span>当前状态</span>
+                <strong id="motionState">待机</strong>
+              </div>
+            </div>
+            <div class="progress">
+              <div id="progressBar"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="panel">
+          <div class="head">
+            <div class="title">结果记录</div>
+            <button id="recordBtn">记录本次</button>
+          </div>
+          <div class="body">
+            <div class="result-buttons" id="resultChoices">
+              <button type="button" class="result-btn active" data-result="打结">打结</button>
+              <button type="button" class="result-btn" data-result="未打结">未打结</button>
+              <button type="button" class="result-btn" data-result="不确定">不确定</button>
+            </div>
+
+            <div class="grid2">
+              <div class="field">
+                <label for="knotCount">打结数量</label>
+                <select id="knotCount">
+                  <option value="0">0</option>
+                  <option value="1" selected>1</option>
+                  <option value="2">2</option>
+                  <option value="3+">3+</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ropeState">绳子状态</label>
+                <select id="ropeState">
+                  <option value="正常" selected>正常</option>
+                  <option value="缠绕但未成结">缠绕但未成结</option>
+                  <option value="明显打结">明显打结</option>
+                  <option value="需要复查">需要复查</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 12px;">
+              <label for="noteText">备注</label>
+              <textarea id="noteText" placeholder="盒子、绳子、初始放置或异常情况"></textarea>
+            </div>
+
+            <div class="grid2" style="margin-top: 12px;">
+              <button id="exportBtn">导出记录</button>
+              <button id="clearRecordsBtn">清空记录</button>
+            </div>
+
+            <div id="recordList" class="records"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="head">
+            <div class="title">设备</div>
+            <span class="chip" id="deviceSummary">PWM数字舵机</span>
+          </div>
+
+          <details>
+            <summary>设备设置</summary>
+            <div class="advanced-body">
+              <div class="grid2">
+                <div class="field">
+                  <label for="deviceType">驱动板类型</label>
+                  <select id="deviceType">
+                    <option value="standard" selected>PWM数字舵机</option>
+                    <option value="bus">总线舵机备用</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="baudRate">连接速度</label>
+                  <select id="baudRate">
+                    <option value="115200" selected>默认</option>
+                    <option value="57600">备用 1</option>
+                    <option value="9600">备用 2</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid2" style="margin-top: 12px;">
+                <div class="field">
+                  <label for="id1">通道 1</label>
+                  <input id="id1" type="number" value="7" min="0" max="254" step="1">
+                </div>
+                <div class="field">
+                  <label for="id2">通道 2</label>
+                  <input id="id2" type="number" value="8" min="0" max="254" step="1">
+                </div>
+              </div>
+
+              <div class="grid2" style="margin-top: 12px;">
+                <div class="field">
+                  <label for="center1">中间位置 1</label>
+                  <input id="center1" type="number" value="1500" min="500" max="2500" step="1">
+                </div>
+                <div class="field">
+                  <label for="center2">中间位置 2</label>
+                  <input id="center2" type="number" value="1500" min="500" max="2500" step="1">
+                </div>
+              </div>
+
+              <div class="grid2" style="margin-top: 12px;">
+                <label class="chip"><input id="invert1" type="checkbox" style="width:16px;min-height:16px;margin-right:8px;">通道 1 反向</label>
+                <label class="chip"><input id="invert2" type="checkbox" style="width:16px;min-height:16px;margin-right:8px;">通道 2 反向</label>
+              </div>
+
+              <div class="grid2" style="margin-top: 12px;">
+                <button id="syncBtn">同步设置</button>
+                <button id="clearTerminalBtn">清空日志</button>
+              </div>
+
+              <div class="grid2" style="margin-top: 12px;">
+                <button id="testChannel1Btn">测试通道 1</button>
+                <button id="testChannel2Btn">测试通道 2</button>
+              </div>
+
+              <div class="debug-line">当前默认按 PWM 数字舵机设置：范围 500-2500，中位 1500，通道 7/8。冒烟或异常发热的舵机不要再次上电。</div>
+              <div class="debug-line" id="commandPreview">CONFIG ...</div>
+              <div class="terminal" id="terminal" style="margin-top: 12px;"></div>
+            </div>
+          </details>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const encoder = new TextEncoder();
+    const decoder = new TextDecoder();
+
+    const speedOptions = {
+      slow: { label: "慢", freq: 0.50, text: "稳定观察" },
+      medium: { label: "中等", freq: 0.85, text: "默认实验" },
+      fast: { label: "快", freq: 1.25, text: "高强度对照" }
+    };
+
+    const amplitudeOptions = {
+      small: { label: "小", standard: 120, bus: 30 },
+      medium: { label: "中", standard: 220, bus: 60 },
+      large: { label: "大", standard: 340, bus: 90 }
+    };
+
+    const modeOptions = {
+      leftRight: { label: "左右摇", wave: "sine", phase1: 0, phase2: 0, e1: 1, e2: 0, ratio2: 0 },
+      diagonal: { label: "斜向摇", wave: "sine", phase1: 0, phase2: 0, e1: 1, e2: 1, ratio2: 0.82 },
+      circle: { label: "画圈摇", wave: "sine", phase1: 0, phase2: 90, e1: 1, e2: 1, ratio2: 0.82 },
+      alternate: { label: "交替摇", wave: "triangle", phase1: 0, phase2: 180, e1: 1, e2: 1, ratio2: 0.82 }
+    };
+
+    const deviceOptions = {
+      standard: { label: "PWM数字舵机", min: 500, max: 2500, center: 1500, id1: 7, id2: 8 },
+      bus: { label: "总线舵机备用", min: 400, max: 1000, center: 700, id1: 1, id2: 2 }
+    };
+
+    let selectedSpeed = "medium";
+    let selectedAmplitude = "medium";
+    let selectedDuration = 60;
+    let selectedMode = "leftRight";
+    let selectedResult = "打结";
+
+    let port = null;
+    let reader = null;
+    let writer = null;
+    let connected = false;
+    let disconnecting = false;
+    let readBuffer = "";
+    let lastStatus = {};
+    let records = [];
+    let runTimer = null;
+    let runStartedAt = 0;
+    let runDurationMs = 0;
+    let clientRunning = false;
+
+    function num(id) {
+      return Number($(id).value);
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function chip(el, text, cls = "") {
+      el.className = `chip ${cls}`.trim();
+      el.textContent = text;
+    }
+
+    function log(text, type = "rx") {
+      const terminal = $("terminal");
+      const row = document.createElement("div");
+      row.className = type === "tx" ? "tx" : type === "err" ? "err" : "";
+      row.textContent = `[${new Date().toLocaleTimeString()}] ${type === "tx" ? "> " : ""}${text}`;
+      terminal.appendChild(row);
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function formatSeconds(total) {
+      const safe = Math.max(0, Math.ceil(total));
+      const m = Math.floor(safe / 60);
+      const s = safe % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function parsePairs(line) {
+      const out = {};
+      line.trim().split(/\s+/).slice(1).forEach((part) => {
+        const at = part.indexOf("=");
+        if (at > 0) out[part.slice(0, at)] = part.slice(at + 1);
+      });
+      return out;
+    }
+
+    function activeChoice(containerId, attr, value) {
+      $(containerId).querySelectorAll(".choice").forEach((button) => {
+        button.classList.toggle("active", button.dataset[attr] === String(value));
+      });
+    }
+
+    function getDevice() {
+      return deviceOptions[$("deviceType").value] || deviceOptions.standard;
+    }
+
+    function getMappedConfig() {
+      const deviceKey = $("deviceType").value;
+      const device = getDevice();
+      const speed = speedOptions[selectedSpeed];
+      const amplitude = amplitudeOptions[selectedAmplitude];
+      const mode = modeOptions[selectedMode];
+      const min = device.min;
+      const max = device.max;
+      const center1 = clamp(Math.round(num("center1")), min, max);
+      const center2 = clamp(Math.round(num("center2")), min, max);
+      const amp1 = amplitude[deviceKey] || amplitude.standard;
+      const amp2 = Math.round(amp1 * mode.ratio2);
+
+      return {
+        id1: Math.round(num("id1")),
+        id2: Math.round(num("id2")),
+        min,
+        max,
+        center1,
+        center2,
+        amp1,
+        amp2,
+        phase1: mode.phase1,
+        phase2: mode.phase2,
+        freq: speed.freq,
+        update: 40,
+        move: 25,
+        wave: mode.wave,
+        e1: mode.e1,
+        e2: mode.e2,
+        inv1: $("invert1").checked ? 1 : 0,
+        inv2: $("invert2").checked ? 1 : 0
+      };
+    }
+
+    function configLine() {
+      const c = getMappedConfig();
+      return [
+        "CONFIG",
+        `id1=${c.id1}`,
+        `id2=${c.id2}`,
+        `min=${c.min}`,
+        `max=${c.max}`,
+        `center1=${c.center1}`,
+        `center2=${c.center2}`,
+        `amp1=${c.amp1}`,
+        `amp2=${c.amp2}`,
+        `phase1=${c.phase1}`,
+        `phase2=${c.phase2}`,
+        `freq=${c.freq.toFixed(3)}`,
+        `update=${c.update}`,
+        `move=${c.move}`,
+        `wave=${c.wave}`,
+        `e1=${c.e1}`,
+        `e2=${c.e2}`,
+        `inv1=${c.inv1}`,
+        `inv2=${c.inv2}`
+      ].join(" ");
+    }
+
+    function updateSummary() {
+      const summary = `${speedOptions[selectedSpeed].label} / ${amplitudeOptions[selectedAmplitude].label} / ${selectedDuration} 秒 / ${modeOptions[selectedMode].label}`;
+      $("selectedSummary").textContent = summary;
+      $("commandPreview").textContent = configLine();
+      chip($("deviceSummary"), getDevice().label);
+      chip($("configState"), "待同步", "warn");
+      drawPreview();
+    }
+
+    function updateConnectionUi() {
+      chip($("serialState"), connected ? "已连接" : "未连接", connected ? "ok" : "");
+      $("connectBtn").disabled = connected || !navigator.serial;
+      $("disconnectBtn").disabled = !connected;
+      $("baudRate").disabled = connected;
+      updateRunUi();
+    }
+
+    function updateRunUi() {
+      const hardwareRunning = lastStatus.run === "1";
+      const running = clientRunning || hardwareRunning;
+      chip($("runState"), running ? "运行中" : "待机", running ? "run" : "");
+      $("motionState").textContent = running ? "运行中" : "待机";
+      $("startBtn").disabled = !connected || running;
+      $("stopBtn").disabled = !connected || !running;
+      $("homeBtn").disabled = !connected;
+      $("syncBtn").disabled = !connected;
+      $("testChannel1Btn").disabled = !connected || running;
+      $("testChannel2Btn").disabled = !connected || running;
+    }
+
+    function updateProgress() {
+      if (!clientRunning || !runStartedAt || !runDurationMs) {
+        $("remainingTime").textContent = "--";
+        $("progressBar").style.width = "0%";
+        return;
+      }
+      const elapsed = Date.now() - runStartedAt;
+      const remaining = Math.max(0, (runDurationMs - elapsed) / 1000);
+      const pct = clamp(elapsed / runDurationMs * 100, 0, 100);
+      $("remainingTime").textContent = formatSeconds(remaining);
+      $("progressBar").style.width = `${pct}%`;
+      if (remaining <= 0.05) {
+        autoStopAtEnd();
+      }
+    }
+
+    function handleStatus(line) {
+      lastStatus = parsePairs(line);
+      $("cycleCount").textContent = lastStatus.cycles || "0";
+      updateRunUi();
+    }
+
+    function incoming(chunk) {
+      readBuffer += chunk;
+      const lines = readBuffer.split(/\r?\n/);
+      readBuffer = lines.pop() || "";
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+        log(line);
+        if (line.startsWith("STATUS ")) handleStatus(line);
+        if (line.startsWith("OK config")) chip($("configState"), "已同步", "ok");
+        if (line.startsWith("ERR ")) chip($("configState"), "错误", "bad");
+      }
+    }
+
+    async function readLoop() {
+      try {
+        while (port && port.readable) {
+          reader = port.readable.getReader();
+          try {
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              if (value) incoming(decoder.decode(value, { stream: true }));
+            }
+          } finally {
+            reader.releaseLock();
+            reader = null;
+          }
+        }
+      } catch (error) {
+        if (!disconnecting) log(`read_error ${error.message}`, "err");
+      } finally {
+        if (!disconnecting) {
+          connected = false;
+          updateConnectionUi();
+        }
+      }
+    }
+
+    async function connectSerial() {
+      if (!navigator.serial) return;
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: Number($("baudRate").value) });
+        writer = port.writable.getWriter();
+        connected = true;
+        disconnecting = false;
+        updateConnectionUi();
+        log("serial_open", "tx");
+        readLoop();
+        await send("PING");
+        setTimeout(() => send("STATUS?"), 250);
+      } catch (error) {
+        log(`connect_error ${error.message}`, "err");
+      }
+    }
+
+    async function disconnectSerial() {
+      disconnecting = true;
+      clearRunningState();
+      try {
+        if (reader) await reader.cancel();
+      } catch (error) {
+        log(`cancel_error ${error.message}`, "err");
+      }
+      try {
+        if (writer) {
+          writer.releaseLock();
+          writer = null;
+        }
+        if (port) {
+          await port.close();
+          port = null;
+        }
+      } catch (error) {
+        log(`close_error ${error.message}`, "err");
+      }
+      connected = false;
+      disconnecting = false;
+      updateConnectionUi();
+    }
+
+    async function send(line) {
+      if (!connected || !writer) {
+        log("not_connected", "err");
+        return false;
+      }
+      try {
+        await writer.write(encoder.encode(`${line}\n`));
+        log(line, "tx");
+        return true;
+      } catch (error) {
+        log(`write_error ${error.message}`, "err");
+        return false;
+      }
+    }
+
+    async function sendConfig() {
+      const ok = await send(configLine());
+      if (ok) chip($("configState"), "同步中", "warn");
+      return ok;
+    }
+
+    async function startExperiment() {
+      const ok = await sendConfig();
+      if (!ok) return;
+      const started = await send("START");
+      if (!started) return;
+      clientRunning = true;
+      runStartedAt = Date.now();
+      runDurationMs = selectedDuration * 1000;
+      $("cycleCount").textContent = "0";
+      updateRunUi();
+      updateProgress();
+      clearInterval(runTimer);
+      runTimer = setInterval(updateProgress, 200);
+    }
+
+    async function stopExperiment() {
+      clearRunningState();
+      await send("STOP");
+      updateRunUi();
+    }
+
+    async function autoStopAtEnd() {
+      if (!clientRunning) return;
+      clearRunningState();
+      await send("STOP");
+      $("remainingTime").textContent = "0:00";
+      $("progressBar").style.width = "100%";
+      chip($("runState"), "已结束", "ok");
+      $("motionState").textContent = "已结束";
+      updateRunUi();
+    }
+
+    function clearRunningState() {
+      clientRunning = false;
+      runStartedAt = 0;
+      runDurationMs = 0;
+      clearInterval(runTimer);
+      runTimer = null;
+      updateProgress();
+    }
+
+    async function goHome() {
+      await sendConfig();
+      await send("HOME time=800");
+    }
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    async function testChannel(channel) {
+      const cfg = getMappedConfig();
+      const offset = $("deviceType").value === "standard" ? 140 : 50;
+      const p1Home = cfg.center1;
+      const p2Home = cfg.center2;
+      const p1Test = channel === 1 ? clamp(cfg.center1 + offset, cfg.min, cfg.max) : cfg.center1;
+      const p2Test = channel === 2 ? clamp(cfg.center2 + offset, cfg.min, cfg.max) : cfg.center2;
+      const testConfig = [
+        "CONFIG",
+        `id1=${cfg.id1}`,
+        `id2=${cfg.id2}`,
+        `min=${cfg.min}`,
+        `max=${cfg.max}`,
+        `center1=${cfg.center1}`,
+        `center2=${cfg.center2}`,
+        `amp1=60`,
+        `amp2=60`,
+        `phase1=0`,
+        `phase2=0`,
+        `freq=0.500`,
+        `update=20`,
+        `move=60`,
+        `wave=sine`,
+        `e1=1`,
+        `e2=1`,
+        `inv1=${cfg.inv1}`,
+        `inv2=${cfg.inv2}`
+      ].join(" ");
+
+      const ok = await send(testConfig);
+      if (!ok) return;
+      await sleep(120);
+      await send(`MOVE p1=${p1Test} p2=${p2Test} time=400`);
+      await sleep(600);
+      await send(`MOVE p1=${p1Home} p2=${p2Home} time=400`);
+      await sleep(120);
+      updateSummary();
+    }
+
+    function setResult(result) {
+      selectedResult = result;
+      $("resultChoices").querySelectorAll(".result-btn").forEach((button) => {
+        button.classList.toggle("active", button.dataset.result === result);
+      });
+      if (result === "未打结") $("knotCount").value = "0";
+      if (result === "打结" && $("knotCount").value === "0") $("knotCount").value = "1";
+    }
+
+    function addRecord() {
+      const row = {
+        time: new Date().toISOString(),
+        sample: $("sampleId").value.trim(),
+        operator: $("operatorName").value.trim(),
+        speed: speedOptions[selectedSpeed].label,
+        amplitude: amplitudeOptions[selectedAmplitude].label,
+        durationSec: selectedDuration,
+        mode: modeOptions[selectedMode].label,
+        result: selectedResult,
+        knotCount: $("knotCount").value,
+        ropeState: $("ropeState").value,
+        cycles: lastStatus.cycles || "",
+        note: $("noteText").value.trim()
+      };
+      records.unshift(row);
+      renderRecords();
+    }
+
+    function renderRecords() {
+      const list = $("recordList");
+      list.innerHTML = "";
+      records.slice(0, 60).forEach((row, index) => {
+        const item = document.createElement("div");
+        item.className = "record";
+        item.innerHTML = `
+          <strong>#${records.length - index} ${row.sample || "未编号"} · ${row.result}</strong>
+          <span>${row.speed} / ${row.amplitude} / ${row.durationSec} 秒 / ${row.mode} · 结数 ${row.knotCount}</span>
+          <span>${row.note || "无备注"}</span>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function exportCsv() {
+      if (!records.length) return;
+      const headers = Object.keys(records[0]);
+      const csv = [
+        headers.join(","),
+        ...records.map((row) => headers.map((key) => `"${String(row[key]).replaceAll('"', '""')}"`).join(","))
+      ].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `rope_knot_records_${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function applyDeviceDefaults() {
+      const device = getDevice();
+      $("id1").value = device.id1;
+      $("id2").value = device.id2;
+      $("center1").min = device.min;
+      $("center1").max = device.max;
+      $("center2").min = device.min;
+      $("center2").max = device.max;
+      $("center1").value = device.center;
+      $("center2").value = device.center;
+      updateSummary();
+    }
+
+    function drawPreview() {
+      const canvas = $("preview");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const cfg = getMappedConfig();
+      const mode = modeOptions[selectedMode];
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(5, 8, 11, 0.94)";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(149, 171, 190, 0.16)";
+      ctx.lineWidth = 1;
+      for (let x = 40; x < w; x += 56) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 34; y < h; y += 42) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      function wave(cycles, waveName) {
+        const x = ((cycles % 1) + 1) % 1;
+        if (waveName === "triangle") {
+          if (x < 0.25) return 4 * x;
+          if (x < 0.75) return 2 - 4 * x;
+          return -4 + 4 * x;
+        }
+        return Math.sin(Math.PI * 2 * cycles);
+      }
+
+      function plot(color, amp, phase, active) {
+        if (!active || amp <= 0) return;
+        ctx.save();
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i <= 360; i++) {
+          const x = 28 + (i / 360) * (w - 56);
+          const value = amp * wave(i / 130 + phase / 360, mode.wave);
+          const y = h / 2 - value / Math.max(cfg.amp1, cfg.amp2, 1) * (h * 0.32);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      plot("#1bd8c4", cfg.amp1, cfg.phase1, cfg.e1);
+      plot("#a8d45f", cfg.amp2, cfg.phase2, cfg.e2);
+
+      ctx.fillStyle = "#edf4f3";
+      ctx.font = "700 18px ui-sans-serif, system-ui";
+      ctx.fillText(mode.label, 28, 34);
+      ctx.fillStyle = "#9baab1";
+      ctx.font = "13px ui-sans-serif, system-ui";
+      ctx.fillText(`${speedOptions[selectedSpeed].label} · ${amplitudeOptions[selectedAmplitude].label} · ${selectedDuration} 秒`, 28, 56);
+    }
+
+    function bindChoices() {
+      $("speedChoices").querySelectorAll(".choice").forEach((button) => {
+        button.addEventListener("click", () => {
+          selectedSpeed = button.dataset.speed;
+          activeChoice("speedChoices", "speed", selectedSpeed);
+          updateSummary();
+        });
+      });
+
+      $("amplitudeChoices").querySelectorAll(".choice").forEach((button) => {
+        button.addEventListener("click", () => {
+          selectedAmplitude = button.dataset.amplitude;
+          activeChoice("amplitudeChoices", "amplitude", selectedAmplitude);
+          updateSummary();
+        });
+      });
+
+      $("durationChoices").querySelectorAll(".choice").forEach((button) => {
+        button.addEventListener("click", () => {
+          selectedDuration = Number(button.dataset.duration);
+          activeChoice("durationChoices", "duration", selectedDuration);
+          updateSummary();
+        });
+      });
+
+      $("modeChoices").querySelectorAll(".choice").forEach((button) => {
+        button.addEventListener("click", () => {
+          selectedMode = button.dataset.mode;
+          activeChoice("modeChoices", "mode", selectedMode);
+          updateSummary();
+        });
+      });
+
+      $("resultChoices").querySelectorAll(".result-btn").forEach((button) => {
+        button.addEventListener("click", () => setResult(button.dataset.result));
+      });
+    }
+
+    function bind() {
+      $("connectBtn").addEventListener("click", connectSerial);
+      $("disconnectBtn").addEventListener("click", disconnectSerial);
+      $("startBtn").addEventListener("click", startExperiment);
+      $("stopBtn").addEventListener("click", stopExperiment);
+      $("homeBtn").addEventListener("click", goHome);
+      $("syncBtn").addEventListener("click", sendConfig);
+      $("testChannel1Btn").addEventListener("click", () => testChannel(1));
+      $("testChannel2Btn").addEventListener("click", () => testChannel(2));
+      $("recordBtn").addEventListener("click", addRecord);
+      $("exportBtn").addEventListener("click", exportCsv);
+      $("clearRecordsBtn").addEventListener("click", () => {
+        records = [];
+        renderRecords();
+      });
+      $("clearTerminalBtn").addEventListener("click", () => {
+        $("terminal").innerHTML = "";
+      });
+      $("deviceType").addEventListener("change", applyDeviceDefaults);
+      ["id1", "id2", "center1", "center2", "invert1", "invert2", "sampleId", "operatorName"].forEach((id) => {
+        $(id).addEventListener("input", updateSummary);
+        $(id).addEventListener("change", updateSummary);
+      });
+      bindChoices();
+    }
+
+    function boot() {
+      chip($("supportState"), navigator.serial ? "浏览器可用" : "浏览器不支持", navigator.serial ? "ok" : "bad");
+      bind();
+      activeChoice("speedChoices", "speed", selectedSpeed);
+      activeChoice("amplitudeChoices", "amplitude", selectedAmplitude);
+      activeChoice("durationChoices", "duration", selectedDuration);
+      activeChoice("modeChoices", "mode", selectedMode);
+      applyDeviceDefaults();
+      updateConnectionUi();
+      updateProgress();
+      updateSummary();
+      renderRecords();
+    }
+
+    boot();
+  </script>
+</body>
+</html>
